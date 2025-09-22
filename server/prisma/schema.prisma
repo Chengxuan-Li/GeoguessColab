@@ -1,0 +1,122 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Session {
+  id                String        @id @default(cuid())
+  key               String        @unique
+  status            String        @default("LOBBY") // LOBBY | IN_ROUND | REVEAL | FINISHED
+  currentRoundIndex Int           @default(0)
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+
+  // Relations
+  contenders        Contender[]
+  rounds            Round[]
+  settings          GameSettings?
+
+  @@map("sessions")
+}
+
+model GameSettings {
+  id               String  @id @default(cuid())
+  sessionId        String  @unique
+  roundsTotal      Int     @default(5)
+  roundDurationSec Int     @default(60)
+  selectionMode    String  @default("random") // "ordered" | "random"
+  allowReguess     Boolean @default(true)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  // Relations
+  session          Session @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@map("game_settings")
+}
+
+model Question {
+  id          String   @id @default(cuid())
+  imageUrl    String
+  answerLat   Float
+  answerLng   Float
+  title       String?
+  hint        String?
+  active      Boolean  @default(true)
+  orderIndex  Int?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Relations
+  rounds      Round[]
+
+  @@map("questions")
+}
+
+model Round {
+  id          String    @id @default(cuid())
+  sessionId   String
+  questionId  String
+  roundIndex  Int
+  startedAt   DateTime  @default(now())
+  endedAt     DateTime?
+
+  // Relations
+  session     Session   @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  question    Question  @relation(fields: [questionId], references: [id])
+  guesses     Guess[]
+
+  @@unique([sessionId, roundIndex])
+  @@map("rounds")
+}
+
+model Contender {
+  id          String   @id @default(cuid())
+  sessionId   String
+  nickname    String
+  connected   Boolean  @default(false)
+  scoreTotal  Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Relations
+  session     Session  @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  guesses     Guess[]
+
+  @@unique([sessionId, nickname])
+  @@map("contenders")
+}
+
+model Guess {
+  id          String    @id @default(cuid())
+  roundId     String
+  contenderId String
+  lat         Float
+  lng         Float
+  submittedAt DateTime  @default(now())
+
+  // Relations
+  round       Round     @relation(fields: [roundId], references: [id], onDelete: Cascade)
+  contender   Contender @relation(fields: [contenderId], references: [id], onDelete: Cascade)
+
+  @@unique([roundId, contenderId])
+  @@map("guesses")
+}
+
+model Admin {
+  id           String   @id @default(cuid())
+  username     String   @unique
+  passwordHash String
+  createdAt    DateTime @default(now())
+
+  @@map("admins")
+}
+
+// SessionStatus is now a String field with values: LOBBY | IN_ROUND | REVEAL | FINISHED

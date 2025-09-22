@@ -1,0 +1,34 @@
+version: '3.8'
+
+services:
+  geoguesscolab-dev:
+    build:
+      context: .
+      target: runner
+    ports:
+      - "3000:3000"
+      - "5173:5173"
+    environment:
+      - NODE_ENV=development
+      - PORT=3000
+      - ADMIN_PASSWORD=admin123
+      - SESSION_KEY_LENGTH=6
+      - DATABASE_URL=file:./data/geoguesscolab.db
+      - STATIC_BASE_URL=http://localhost:3000
+      - CORS_ORIGIN=http://localhost:5173
+      - SESSION_SECRET=dev-session-secret-key
+      - CSRF_SECRET=dev-csrf-secret-key
+    volumes:
+      - .:/app
+      - /app/node_modules
+      - /app/frontend/node_modules
+      - /app/server/node_modules
+      - /app/shared/node_modules
+      - geoguesscolab_dev_data:/app/data
+      - geoguesscolab_dev_images:/app/public/images
+    restart: unless-stopped
+    command: npm run dev
+
+volumes:
+  geoguesscolab_dev_data:
+  geoguesscolab_dev_images:

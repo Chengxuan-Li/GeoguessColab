@@ -1,0 +1,42 @@
+{
+  "name": "geoguesscolab",
+  "version": "1.0.0",
+  "description": "A browser-only, multi-user GeoGuessr-style web app with admin-hosted rounds",
+  "private": true,
+  "workspaces": [
+    "frontend",
+    "server",
+    "shared"
+  ],
+  "scripts": {
+    "dev": "concurrently \"npm run dev:server\" \"npm run dev:frontend\"",
+    "dev:server": "cd server && npm run dev",
+    "dev:frontend": "cd frontend && npm run dev",
+    "build": "npm run build:shared && npm run build:server && npm run build:frontend",
+    "build:shared": "cd shared && npm run build",
+    "build:server": "cd server && npm run build",
+    "build:frontend": "cd frontend && npm run build",
+    "test": "npm run test:shared && npm run test:server && npm run test:frontend",
+    "test:shared": "cd shared && npm run test",
+    "test:server": "cd server && npm run test",
+    "test:frontend": "cd frontend && npm run test",
+    "lint": "npm run lint:shared && npm run lint:server && npm run lint:frontend",
+    "lint:shared": "cd shared && npm run lint",
+    "lint:server": "cd server && npm run lint",
+    "lint:frontend": "cd frontend && npm run lint",
+    "format": "prettier --write \"**/*.{ts,tsx,js,jsx,json,md}\"",
+    "docker:build": "docker build -t geoguesscolab .",
+    "docker:run": "docker run -p 3000:3000 --env-file .env geoguesscolab"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2",
+    "prettier": "^3.1.1"
+  },
+  "engines": {
+    "node": ">=18.0.0",
+    "npm": ">=8.0.0"
+  },
+  "dependencies": {
+    "axios": "^1.12.2"
+  }
+}
